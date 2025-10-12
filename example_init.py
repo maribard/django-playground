@@ -18,4 +18,6 @@ def main(file_path):
     statements_load(file_path)
 
 if __name__ == '__main__':
-    main('example_data.csv' if len(sys.argv) == 1 else sys.argv[1])
+    base_dir = os.path.dirname(__file__)
+    default_csv = os.path.join(base_dir, 'tests', 'data', 'example_data.csv')
+    main(default_csv if len(sys.argv) == 1 else sys.argv[1])

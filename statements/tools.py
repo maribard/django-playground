@@ -10,51 +10,55 @@ def statement_import(file_handler):
         Statement.objects.all().delete()
         Account.objects.all().delete()
 
-        reader = list(csv.DictReader(file_handler))
-
         accounts = {}
-        for row in reader:
-            name = row['account']
+        statements = {}
+        items = []
+
+        for row in csv.DictReader(file_handler):
+            acc_name = row['account']
             currency = row['currency']
+            date = row['date']
 
-            if name in accounts and accounts[name].currency != currency:
-                raise ValidationError(
-                    f"Invalid currency for account {name}: expected {accounts[name].currency}, got {currency}"
+            if acc_name in accounts:
+                if accounts[acc_name].currency != currency:
+                    raise ValidationError(
+                        f"Invalid currency for account {acc_name}: "
+                        f"expected {accounts[acc_name].currency}, got {currency}"
+                    )
+            else:
+                acc = Account(name=acc_name, currency=currency)
+                accounts[acc_name] = acc
+
+            stmt_key = (acc_name, date)
+            if stmt_key not in statements:
+                st = Statement(account=accounts[acc_name], date=date)
+                statements[stmt_key] = st
+
+            st = statements[stmt_key]
+            items.append(
+                StatementItem(
+                    statement=st,
+                    amount=Decimal(row['amount']),
+                    currency=currency,
+                    title=row['title'],
+                    comments='',
                 )
-
-            if name not in accounts:
-                accounts[name] = Account(name=name, currency=currency)
+            )
 
         Account.objects.bulk_create(accounts.values())
         accounts = {a.name: a for a in Account.objects.all()}
 
-        statements = {}
-        for row in reader:
-            acc = accounts[row['account']]
-            key = (acc.name, row['date'])
-            if key not in statements:
-                statements[key] = Statement(account=acc, date=row['date'])
-
+        for st_key, st in statements.items():
+            st.account = accounts[st.account.name]
         Statement.objects.bulk_create(statements.values())
         statements = {
             (s.account.name, str(s.date)): s
             for s in Statement.objects.all()
         }
 
-        items = []
-        for row in reader:
-            acc_name = row['account']
-            key = (acc_name, row['date'])
-            st = statements[key]
-            items.append(
-                StatementItem(
-                    statement=st,
-                    amount=Decimal(row['amount']),
-                    currency=row['currency'],
-                    title=row['title'],
-                    comments='',
-                )
-            )
+        for item in items:
+            key = (item.statement.account.name, str(item.statement.date))
+            item.statement = statements[key]
         StatementItem.objects.bulk_create(items, batch_size=5000)
 
         for account in Account.objects.all():

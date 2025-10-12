@@ -1,36 +1,26 @@
-********1. SETUP PROJECT
+# Django Playground
 
-   Requirements:
-   - python >= 3.11
-   - django >= 5
-   - sqlite3
-   
-   python manage.py migrate
-   python example_init.py 
+## Requirements
 
-2. Create git repository and add all files.
-3. Create new branch in format `firstName-lastName`.
-4. TASKS
+- Python >= 3.11  
+- Django >= 5  
+- SQLite3  
 
-   1. All task are in project files. 
-      Please do only tasks matching below rule
-      # TODO:\sTASK\s+→\s+[^\n]+
-   2. If models need changes feel free.
+## What it does
 
-5. When you finish, please:
-   1. Commit all changes.
-   2. Create patch using git with filename in format `firstName-lastName.patch`.
-   3. Patch should contain all changes as one commmit.
-   4. Make sure patch contains only source code you have added/changed.
-   5. Send us only patch file.
+This project is a small Django application for managing accounts, statements, and statement items.  
+It can import CSV data, calculate balances, and generate monthly turnover reports.
 
-6. IMPORTANT:
-   1. Please do not change example_data.csv file.
-   2. After upload patch in couple of days we will run automatic tests:
-      a) on example_data.csv
-      b) on our data (one of them contains 1 mln of prepared rows)
-   3. Patch that passes tests will be reviewed by our team.
-   4. Any errors in code are intentional. If needed, handle them as part of task.
-   5. Efficiency of code / run time is crucial in this task.
-   6. Purpose of this task if to check your proficiency level. So give your best.
-   7. **Feedback is possible only if code passes tests**
+## How to use
+
+1. Run the initial data import:
+   ```
+   python example_init.py
+
+2. For large CSV files:
+   ```
+   python example_init.py tests/data/big_data.csv
+
+3. Running tests:
+   ```bach
+    pytest tests/test_statements.py -v -s

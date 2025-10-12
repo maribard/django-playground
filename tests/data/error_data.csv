@@ -1,0 +1,3 @@
+account,date,amount,currency,title
+DAILY,2024-01-01,100,PLN,Salary
+DAILY,2024-01-02,-50,EUR,Groceries
